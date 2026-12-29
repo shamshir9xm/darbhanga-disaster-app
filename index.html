@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173e70"><meta name="description" content="Offline disaster death and compensation monitor for Darbhanga district">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<title>Darbhanga Disaster Death Monitor</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div><div class="eyebrow">OFFICE OF THE DISTRICT MAGISTRATE · DARBHANGA</div><h1>Disaster Death Monitor</h1><p>Death & Compensation Management</p></div>
+  <button id="installBtn" class="install hidden">Install App</button>
+</header>
+<nav class="tabs">
+ <button class="tab active" data-page="dashboard">Dashboard</button>
+ <button class="tab" data-page="records">Death Records</button>
+ <button class="tab" data-page="reports">Reports & Backup</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+ <div class="section-head"><div><h2>Executive Dashboard</h2><p>Live statistics from records saved on this device.</p></div><span id="onlineBadge" class="pill">Checking…</span></div>
+ <div class="filters">
+  <label>Year<select id="fYear"><option value="">All Years</option></select></label>
+  <label>Block<select id="fBlock"><option value="">All Blocks</option></select></label>
+  <label>Disaster<select id="fDisaster"><option value="">All Disasters</option></select></label>
+  <label>Payment Status<select id="fPayment"><option value="">All Statuses</option></select></label>
+ </div>
+ <div class="kpis" id="kpis"></div>
+ <div class="panel"><h3>Disaster-wise Death Analysis</h3><div id="disasterStats" class="stat-list"></div></div>
+ <div class="panel"><h3>Block-wise × Incident Type Death Dashboard</h3><p class="muted">Number of death cases for each incident type in each block, based on the selected dashboard filters.</p><div class="table-wrap"><table class="matrix"><thead id="blockIncidentHead"></thead><tbody id="blockIncidentStats"></tbody></table></div></div>
+ <div class="panel"><h3>Block-wise Death & Payment Summary</h3><div class="table-wrap"><table><thead><tr><th>Block</th><th>Deaths</th><th>Paid</th><th>Pending</th><th>Not Initiated</th></tr></thead><tbody id="blockStats"></tbody></table></div></div>
+</section>
+<section id="records" class="page">
+ <div class="section-head"><div><h2>Death Records</h2><p>Add, search, edit and manage case entries.</p></div><button id="addBtn" class="primary">＋ Add Case</button></div>
+ <input id="search" class="search" placeholder="Search deceased name, block, village, Panchayat…">
+ <div class="filters compact">
+  <label>Block<select id="rBlock"><option value="">All Blocks</option></select></label>
+  <label>Disaster<select id="rDisaster"><option value="">All Disasters</option></select></label>
+  <label>Payment<select id="rPayment"><option value="">All Statuses</option></select></label>
+  <label>Year<select id="rYear"><option value="">All Years</option></select></label>
+ </div>
+ <p id="recordCount" class="muted"></p><div id="recordList" class="record-list"></div>
+</section>
+<section id="reports" class="page">
+ <div class="section-head"><div><h2>Reports & Backup</h2><p>Generate files locally on this device.</p></div></div>
+ <div class="panel">
+  <h3>Export Reports</h3><p class="muted">Exports use the current dashboard filters.</p>
+  <div class="filters compact report-filters">
+   <label>Report Year<select id="reportYear"><option value="">All Years</option></select></label>
+   <label>Report Block<select id="reportBlock"><option value="">All Blocks</option></select></label>
+  </div>
+  <p class="muted">Select a year and/or block. Keep both as “All” to download the complete district data. Reports include all available death-case details.</p>
+  <div class="actions"><button id="pdfBtn" class="primary">Download Complete PDF</button><button id="excelBtn" class="secondary">Download Complete Excel</button></div>
+ </div>
+ <div class="panel">
+  <h3>Local Backup & Restore</h3><p class="muted">Keep a backup copy in your phone's Downloads or Documents folder. Restoring replaces current records after confirmation.</p>
+  <div class="actions"><button id="jsonExport" class="secondary">Download JSON Backup</button><label class="filebtn">Restore JSON Backup<input id="jsonImport" type="file" accept=".json,application/json"></label></div>
+  <div class="actions"><button id="csvExport" class="secondary">Export Full Data CSV</button><button id="deleteAll" class="danger">Delete All Records</button></div>
+ </div>
+ <div class="panel">
+  <h3>Important Storage Information</h3>
+  <ul class="notes"><li>Records are stored in this browser's IndexedDB on this device.</li><li>Do not clear Chrome site data or uninstall/reset the browser without first taking a backup.</li><li>Use the same Chrome profile and installed app to access the same local records.</li><li>This PWA has no cloud database and does not upload case records.</li></ul>
+ </div>
+</section>
+</main>
+<div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Add Death Case</h2><button id="closeModal" class="iconbtn">✕</button></div>
+<form id="caseForm">
+<input type="hidden" id="caseId">
+<div class="form-grid">
+<label>Block *<select id="block" required></select></label>
+<label>Date of Death *<input id="incidentDate" type="date" required></label>
+<label>Time of Death<input id="deathTime" type="time" step="60"></label>
+<label>Disaster Type *<select id="disaster" required></select></label>
+<label>Name of Deceased *<input id="deceased" required maxlength="120"></label>
+<label>Father's / Husband's Name<input id="relative" maxlength="120"></label>
+<label>Age<input id="age" type="number" min="0" max="120"></label>
+<label>Gender<select id="gender"><option>Male</option><option>Female</option><option>Other</option></select></label>
+<label>Panchayat<input id="panchayat"></label><label>Village<input id="village"></label>
+<label>Police Station<input id="police"></label>
+<label>Victim's Activity<input id="activity"></label>
+<label>Postmortem Status<select id="postmortem"><option value="Sent">Sent</option><option value="Not Sent">Not Sent</option></select></label>
+<label>Payment Status<select id="payment"><option>Not Initiated</option><option>Pending</option><option>Under Process</option><option>Paid</option><option>Rejected</option></select></label>
+<label>Payment Date<input id="paymentDate" type="date"></label>
+<label class="check"><input id="otherDistrict" type="checkbox"> Other District Case</label>
+<label class="wide">Remarks<textarea id="remarks" rows="2"></textarea></label>
+</div>
+<div class="modal-actions"><button type="button" id="cancelForm" class="secondary">Cancel</button><button type="submit" class="primary">Save Record</button></div>
+</form></div></div>
+<div id="toast" role="status" class="toast"></div>
+<footer>Darbhanga Disaster Death Monitor · Offline PWA · Data stays on this device</footer>
+<script src="app.js"></script>
+</body></html>
